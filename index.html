@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geopolitics Game</title>
+    <style>
+        /* --- LIGHTER THEME & FIXED LAYOUT --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* The world map background with a lighter overlay */
+            background-image: linear-gradient(rgba(244, 247, 246, 0.85), rgba(244, 247, 246, 0.85)), url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2074&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+            overflow: hidden; 
+        }
+
+                /* --- LOGIN SCREEN CSS --- */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            /* A nice world map background from Unsplash */
+            background-image: linear-gradient(rgba(26, 26, 46, 0.8), rgba(26, 26, 46, 0.8)), url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=2074&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        
+        .auth-box { 
+            background-color: #ffffff; 
+            padding: 40px; 
+            border-radius: 8px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            width: 300px; 
+            display: flex; flex-direction: column; gap: 15px; 
+            border-top: 5px solid #3498db; 
+        }
+        
+        .auth-box h2 { 
+            color: #2c3e50; 
+            text-align: center; 
+            margin-top: 0; 
+            font-size: 1.8em;
+            letter-spacing: 1px;
+        }
+
+        .auth-box input { 
+            padding: 12px; 
+            border-radius: 4px; 
+            border: 1px solid #ccc; 
+            font-size: 1em; 
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .auth-box input:focus {
+            border-color: #3498db;
+        }
+
+        .auth-box button { 
+            background-color: #3498db; 
+            color: white; 
+            padding: 12px; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            font-weight: bold; 
+            transition: 0.2s; 
+            margin-top: 10px;
+        }
+        
+        .auth-box button:hover { 
+            background-color: #2980b9; 
+        }
+
+        /* --- MAIN GAME LAYOUT --- */
+        #main-game { 
+            display: none; 
+            max-width: 1600px; 
+            margin: 0 auto; 
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+                /* Top Navigation Bar */
+        #top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff; 
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            margin-bottom: 20px;
+            flex-shrink: 0;
+            
+            /* NEW FLEXBOX RULES FOR RESPONSIVENESS */
+            flex-wrap: wrap; /* Allows items to drop to a new line */
+            gap: 15px; /* Adds space between the title and buttons when wrapped */
+        }
+
+        #status-container {
+            flex-shrink: 0; /* Prevents the title from squishing too much */
+        }
+
+        #status-container h1 { margin: 0; font-size: 1.5em; color: #2c3e50; }
+        #status-container h3 { margin: 5px 0 0 0; font-size: 1em; color: #7f8c8d; }
+        
+        #action-buttons { 
+            display: flex; 
+            gap: 10px; 
+            
+            /* NEW FLEXBOX RULES FOR RESPONSIVENESS */
+            flex-wrap: wrap; /* Allows buttons to drop to a new line */
+            justify-content: flex-end; /* Keeps them aligned to the right */
+        }
+
+        #action-buttons button { 
+            width: auto; 
+            padding: 8px 12px; /* Slightly smaller padding (was 10px 15px) */
+            font-size: 0.9em; /* Slightly smaller font */
+            border-radius: 4px; 
+            /* ... rest of the button styles ... */
+        }
+        
+                /* Silver/Grey Tactical Button Colors */
+        #action-buttons button {
+            background-color: #e2e8f0; /* Silver base */
+            color: #2d3748; /* Dark grey text */
+            border: 1px solid #cbd5e0; /* Slightly darker border */
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        #action-buttons button:hover {
+            background-color: #cbd5e0; /* Darker silver on hover */
+            color: #1a202c;
+        }
+
+        #btn-truce {
+            background-color: #d69e2e; /* Gold/Yellow for diplomacy */
+            color: #ffffff;
+            border-color: #b7791f;
+        }
+        #btn-truce:hover {
+            background-color: #b7791f;
+        }
+
+        /* To make the Primary Actions (Save/Load) stand out just a bit */
+        #btn-save, #btn-load { 
+            background-color: #ffffff; 
+            border: 1px solid #a0aec0;
+            color: #2d3748;
+        }
+        #btn-save:hover, #btn-load:hover { 
+            background-color: #f7fafc; 
+        }
+
+        /* Logout as a subtle danger grey */
+        #btn-logout { 
+            background-color: #718096; 
+            color: #ffffff;
+            border-color: #4a5568;
+        }
+        #btn-logout:hover { 
+            background-color: #4a5568; 
+        }
+
+        /* --- SPLIT LAYOUT (Board + Sidebar) --- */
+        #split-layout {
+            display: flex;
+            gap: 20px;
+            flex-grow: 1;
+            overflow: hidden; /* Keeps the layout locked */
+        }
+
+        /* The Board (Left side) */
+        #board-container {
+            flex: 3;
+            overflow-y: auto; /* Only the board scrolls if needed */
+            padding-right: 10px; /* space for scrollbar */
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .country-card { 
+            background-color: #ffffff; 
+            border: 2px solid #ddd; 
+            border-radius: 8px; 
+            padding: 20px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .country-card:hover { border-color: #3498db; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .country-card.mine { border-color: #2ecc71; background-color: #eafaf1; } 
+        .country-card.enemy { border-color: #e74c3c; background-color: #fdedec; } 
+        
+        .country-name { font-size: 1.3em; font-weight: bold; margin-bottom: 5px; color: #2c3e50; }
+        .country-soldiers { font-size: 1.8em; color: #e67e22; font-weight: bold; }
+        .country-owner { font-size: 0.85em; color: #7f8c8d; margin-top: 5px; }
+
+        /* The Battle Log (Right side) */
+        #sidebar {
+            flex: 1;
+            min-width: 350px;
+            background-color: #ffffff; /* Solid white */
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        
+        #sidebar h3 { margin-top: 0; color: #2c3e50; flex-shrink: 0; }
+        #battle-log {
+            flex-grow: 1;
+            overflow-y: auto; /* Log scrolls independently */
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.95em;
+            color: #333;
+        }
+        .log-entry { margin-bottom: 8px; border-bottom: 1px solid #e9ecef; padding-bottom: 8px; }
+        .ai-entry { color: #27ae60; font-style: italic; margin-bottom: 10px; display: block; font-weight: bold; }
+
+                /* --- TOOLTIP & FLAGS --- */
+        .country-card {
+            position: relative; 
+        }
+        
+        /* The hidden tooltip box */
+        .tooltip-text {
+            visibility: hidden;
+            width: 90%; /* Take up most of the card width */
+            background-color: rgba(44, 62, 80, 0.95); /* Dark, slightly transparent */
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 15px 10px;
+            position: absolute;
+            z-index: 100;
+            top: 50%; /* Center vertically */
+            left: 50%; /* Center horizontally */
+            transform: translate(-50%, -50%); /* Perfect centering */
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+            font-size: 0.95em;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.4);
+            pointer-events: none; /* Prevents the tooltip from interfering with clicks */
+        }
+
+        .country-card:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .country-flag {
+            width: 50px;
+            height: auto;
+            margin: 0 auto 10px auto; 
+            display: block;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+                /* --- CUSTOM MODAL POPUP --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(26, 26, 46, 0.7); /* Dark transparent background */
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-box {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 350px;
+            text-align: center;
+            border-top: 4px solid #2d3748; /* Tactical dark border */
+        }
+
+        .modal-box h3 {
+            margin-top: 0;
+            color: #2d3748;
+            font-size: 1.4em;
+        }
+
+        .modal-box p {
+            color: #4a5568;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 4px;
+            border: 1px solid #cbd5e0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        #modal-btn-cancel {
+            background-color: #f7fafc;
+            color: #4a5568;
+        }
+
+        #modal-btn-cancel:hover {
+            background-color: #e2e8f0;
+        }
+
+        #modal-btn-ok {
+            background-color: #2d3748;
+            color: #ffffff;
+            border-color: #1a202c;
+        }
+
+        #modal-btn-ok:hover {
+            background-color: #1a202c;
+        }
+
+                /* --- TOAST NOTIFICATION --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #2d3748; /* Dark tactical grey */
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 16px;
+            position: fixed;
+            z-index: 3000;
+            right: 30px;
+            top: 30px;
+            font-size: 1em;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-left: 5px solid #48bb78; /* Green accent for success */
+            
+            /* Animation setup */
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+        }
+
+        /* The class that triggers the animation */
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="auth-box">
+            <h2>Geopolitics Game</h2>
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Password">
+            <div id="error-msg"></div>
+            <button id="btn-auth" onclick="handleAuth()">Login</button>
+            <div class="auth-toggle" onclick="toggleAuthMode()" id="toggle-text">Need an account? Sign up</div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME AREA -->
+    <div id="main-game">
+        
+        <!-- Top Navigation Bar -->
+        <header id="top-bar">
+            <div id="status-container">
+                <h1>Geopolitics</h1>
+                <h3 id="turn-status">Status: Waiting...</h3>
+            </div>
+            
+            <div id="action-buttons">
+                <button id="btn-skip" onclick="skipTurn()">Skip Turn</button>
+                <button id="btn-npc" onclick="simulateNPCTurns()">Fast-Forward</button>
+                <button id="btn-truce" onclick="proposeTruce()">Propose Truce</button>
+                <button id="btn-history" onclick="openHistoryModal()">Stats & History</button>
+                <button id="btn-save" onclick="saveGameToDB()">Save</button>
+                <button id="btn-load" onclick="loadGameFromDB()">Load</button>
+                <button id="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Split Layout: Board on Left, Log on Right -->
+        <div id="split-layout">
+            
+            <div id="board-container">
+                <div id="board"></div>
+            </div>
+
+            <div id="sidebar">
+                <h3>Battle Log</h3>
+                <div id="battle-log"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+        <!-- TOAST NOTIFICATION -->
+    <div id="toast">Game Saved!</div>
+
+        <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal-title">Confirm Action</h3>
+            <p id="modal-message">Are you sure?</p>
+            <div class="modal-buttons">
+                <button id="modal-btn-cancel" onclick="closeModal()">Cancel</button>
+                <button id="modal-btn-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- HISTORY & ANALYTICS MODAL -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal-box" style="width: 600px; max-height: 80vh; display: flex; flex-direction: column;">
+            <h3 style="margin-bottom: 20px;">War Room Analytics</h3>
+            
+                        <!-- Stats Grid -->
+            <div id="analytics-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin: 0; color: #4a5568; font-size: 0.9em;">Current Round</h4>
+                    <p id="stat-rounds" style="margin: 5px 0 0 0; font-size: 1.5em; font-weight: bold; color: #2d3748;">0</p>
+                </div>
+                
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin: 0; color: #4a5568; font-size: 0.9em;">Territories</h4>
+                    <p id="stat-countries" style="margin: 5px 0 0 0; font-size: 1.5em; font-weight: bold; color: #2d3748;">0 / 10</p>
+                </div>
+
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin: 0; color: #4a5568; font-size: 0.9em;">Total Troops</h4>
+                    <p id="stat-troops" style="margin: 5px 0 0 0; font-size: 1.5em; font-weight: bold; color: #38a169;">0</p>
+                </div>
+
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin: 0; color: #4a5568; font-size: 0.9em;">Battles Fought</h4>
+                    <p id="stat-battles" style="margin: 5px 0 0 0; font-size: 1.5em; font-weight: bold; color: #2d3748;">0</p>
+                </div>
+
+                <div style="background: #f7fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <h4 style="margin: 0; color: #4a5568; font-size: 0.9em;">Troops Lost</h4>
+                    <p id="stat-losses" style="margin: 5px 0 0 0; font-size: 1.5em; font-weight: bold; color: #e53e3e;">0</p>
+                </div>
+            </div>
+
+            
+            <h4 style="margin: 0 0 10px 0; text-align: left; color: #4a5568;">Battle History</h4>
+            <div id="history-list" style="flex-grow: 1; overflow-y: auto; background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; border-radius: 4px; text-align: left; font-family: monospace; font-size: 0.9em; color: #333;">
+            
+            </div>
+
+            <div class="modal-buttons" style="margin-top: 20px;">
+                <button id="modal-btn-history-close" style="background-color: #2d3748; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Load Game Logic -->
+    <script src="game.js"></script>
+
+    <!-- 2. Firebase & UI Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    
+        const firebaseConfig = {
+            apiKey: "API_KEY_HIDDEN",
+            authDomain: "geopolitics-game-3d3d1.firebaseapp.com",
+            projectId: "geopolitics-game-3d3d1",
+            storageBucket: "geopolitics-game-3d3d1.firebasestorage.app",
+            messagingSenderId: "505561851861",
+            appId: "1:505561851861:web:83138c1835f52ad3b3ff5c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let myGame = new Game();
+        let selectedAttacker = null;
+        let selectedDefender = null;
+        let isSignUp = false;
+        let currentUser = null;
+
+        // --- AUTHENTICATION LOGIC ---
+        window.toggleAuthMode = function() {
+            isSignUp = !isSignUp;
+            document.getElementById('btn-auth').innerText = isSignUp ? "Sign Up" : "Login";
+            document.getElementById('toggle-text').innerText = isSignUp ? "Already have an account? Login" : "Need an account? Sign up";
+            document.getElementById('error-msg').style.display = "none";
+        };
+
+        window.handleAuth = async function() {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const errDiv = document.getElementById('error-msg');
+            
+            try {
+                if (isSignUp) {
+                    await createUserWithEmailAndPassword(auth, email, pass);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
+            } catch (error) {
+                errDiv.innerText = error.message;
+                errDiv.style.display = "block";
+            }
+        };
+
+        window.logout = function() {
+            signOut(auth);
+        };
+
+        // Listen for login/logout
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('login-screen').style.display = "none";
+                document.getElementById('main-game').style.display = "flex"; // Changed to flex for layout
+                startGame(); 
+            } else {
+                currentUser = null;
+                document.getElementById('login-screen').style.display = "flex";
+                document.getElementById('main-game').style.display = "none"; 
+            }
+        });
+
+        // --- GAME UI LOGIC ---
+        window.skipTurn = function() {
+            if (myGame.getCurrentPlayer().id !== 0) return;
+            myGame.reinforce();
+            myGame.endTurn();
+            selectedAttacker = null;
+            selectedDefender = null;
+            renderBoard();
+            updateLog();
+            updateTurnStatus();
+            window.simulateNPCTurns();
+        };
+
+        window.simulateNPCTurns = function() {
+            while (!myGame.gameOver && myGame.getCurrentPlayer().id !== 0) {
+                myGame.npcTakeTurn();
+            }
+            renderBoard();
+            updateLog();
+            updateTurnStatus();
+        };
+
+        function startGame() {
+            myGame.setupGame("South Africa"); 
+            renderBoard();
+            updateLog();
+            updateTurnStatus();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = ''; 
+
+            // Use ISO country codes to fetch real flag images that work on Windows
+            const countryCodes = {
+                "India": "in", "China": "cn", "United States": "us", "Brazil": "br",
+                "Nigeria": "ng", "South Africa": "za", "Germany": "de", 
+                "Australia": "au", "Canada": "ca", "Vatican City": "va"
+            };
+
+                       myGame.countries.forEach(country => {
+                const isMine = country.ownerId === 0;
+                const code = countryCodes[country.name];
+                const flagImg = code ? `<img src="https://flagcdn.com/w80/${code}.png" class="country-flag" alt="${country.name} flag">` : "";
+                
+                // Only show truce colors for NPCs, NEVER for the human player (ID 0)
+                const hasTruce = country.ownerId !== 0 && myGame.truces[country.ownerId] > 0;
+                
+                const card = document.createElement('div');
+                card.className = `country-card ${isMine ? 'mine' : 'enemy'}`;
+                
+                // If there's a truce, change the border to gold/yellow
+                if (hasTruce && !isMine) {
+                    card.style.border = "3px solid #d69e2e";
+                    card.style.backgroundColor = "#fffff0"; // Light yellow background
+                }
+
+                if (selectedAttacker === country.name) card.style.border = "3px solid #f1c40f";
+                if (selectedDefender === country.name) card.style.border = "3px solid #e67e22";
+
+                // Tooltip text
+                let intel = isMine ? "This is your territory." : `Enemy territory. Defended by NPC-${country.ownerId}.`;
+                if (hasTruce && !isMine) intel = ` TRUCE ACTIVE (${myGame.truces[country.ownerId]} rounds left).`;
+                else if (country.soldiers >= 8) intel += " Heavy military presence.";
+                else if (country.soldiers <= 2) intel += " Vulnerable to attack!";
+
+                card.innerHTML = `
+                    <div class="tooltip-text"><strong>Intel:</strong><br>${intel}</div>
+                    ${flagImg}
+                    <div class="country-name">${country.name}</div>
+                    <div class="country-soldiers">${country.soldiers} <span style="font-size: 0.5em; color: #7f8c8d; vertical-align: middle;">TROOPS</span></div>
+                    <div class="country-owner">${isMine ? 'YOU' : 'NPC-' + country.ownerId}</div>
+                `;
+                card.onclick = () => handleCountryClick(country);
+                board.appendChild(card);
+            });
+        }
+
+        async function handleCountryClick(country) {
+            const currentPlayer = myGame.getCurrentPlayer();
+            if (currentPlayer.id !== 0) return; 
+
+            if (country.ownerId === 0) {
+                selectedAttacker = country.name;
+                selectedDefender = null;
+                updateLog(`Selected ${country.name} as attacker.`);
+            } else {
+                if (!selectedAttacker) {
+                    updateLog("Select one of your own countries first!");
+                    return;
+                }
+                selectedDefender = country.name;
+                await executePlayerAttack();
+            }
+            renderBoard();
+        }
+
+        async function executePlayerAttack() {
+            if (!selectedAttacker || !selectedDefender) return;
+            try {
+                const result = myGame.executeAttack(selectedAttacker, selectedDefender);
+                const finalPhase = result.phases[result.phases.length - 1];
+                updateLog();
+                
+                const logDiv = document.getElementById('battle-log');
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = "ai-entry";
+                loadingDiv.innerText = "Generating battlefield report...";
+                logDiv.appendChild(loadingDiv);
+                logDiv.scrollTop = logDiv.scrollHeight;
+
+                const aiText = await myGame.generateBattleCommentary(
+                    result.attacker, 
+                    result.defender, 
+                    finalPhase.attackerLosses, 
+                    finalPhase.defenderLosses
+                );
+
+                myGame.battleLog.push({ round: myGame.round, message: `<span class="ai-entry">${aiText}</span>` });
+
+                selectedAttacker = null;
+                selectedDefender = null;
+                renderBoard();
+                updateLog();
+                updateTurnStatus();
+            } catch (error) {
+                updateLog(`Error: ${error.message}`);
+                selectedDefender = null;
+                renderBoard();
+            }
+        }
+
+        function updateLog() {
+            const logDiv = document.getElementById('battle-log');
+            logDiv.innerHTML = myGame.battleLog.map(log => 
+                `<div class="log-entry">[R${log.round}] ${log.message}</div>`
+            ).join('');
+            logDiv.scrollTop = logDiv.scrollHeight; 
+        }
+
+        function updateTurnStatus() {
+            const status = document.getElementById('turn-status');
+            const skipBtn = document.getElementById('btn-skip');
+            const npcBtn = document.getElementById('btn-npc');
+            const truceBtn = document.getElementById('btn-truce');
+
+            if (myGame.gameOver) {
+                status.innerText = `Game Over! ${myGame.winner.name} won!`;
+                status.style.color = "#e74c3c";
+                
+                // Turn the Skip button into a Restart button
+                skipBtn.innerText = "Play Again";
+                skipBtn.style.backgroundColor = "#2ecc71"; // Green
+                skipBtn.style.color = "white";
+                skipBtn.onclick = function() { window.restartGame(); };
+                
+                // Disable the other game buttons
+                npcBtn.disabled = true;
+                truceBtn.disabled = true;
+                document.getElementById('btn-skip').disabled = false; // Ensure restart is clickable
+
+            } else {
+                status.innerText = `Round ${myGame.round} | Turn: ${myGame.getCurrentPlayer().name}`;
+                status.style.color = "#7f8c8d";
+                
+                // Reset the Skip button to normal
+                skipBtn.innerText = "Skip Turn";
+                skipBtn.style.backgroundColor = ""; // Reverts to default CSS
+                skipBtn.style.color = "";
+                skipBtn.onclick = function() { window.skipTurn(); };
+                
+                // Enable the other buttons
+                npcBtn.disabled = false;
+                truceBtn.disabled = false;
+            }
+        }
+
+                // --- TOAST HELPER FUNCTION ---
+        window.showToast = function(message, isError = false) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            
+            // Change border color to red if it's an error, green if success
+            toast.style.borderLeftColor = isError ? "#e53e3e" : "#48bb78";
+
+            // Add the 'show' class to slide it in
+            toast.className = "show";
+
+            // After 3 seconds, remove the 'show' class to fade it out
+            setTimeout(function(){ 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        };
+
+                // --- MODAL HELPER FUNCTION ---
+        window.showConfirmModal = function(title, message, onConfirm) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').style.display = 'flex';
+            
+            // Attach the function to the OK button
+            const okBtn = document.getElementById('modal-btn-ok');
+            // Remove old event listeners to prevent multiple triggers
+            const newOkBtn = okBtn.cloneNode(true); 
+            okBtn.parentNode.replaceChild(newOkBtn, okBtn); 
+            
+            newOkBtn.onclick = function() {
+                closeModal();
+                onConfirm(); // Execute the save/load logic
+            };
+        };
+
+        window.closeModal = function() {
+            document.getElementById('custom-modal').style.display = 'none';
+        };
+
+                // --- DATABASE SAVE ---
+        window.saveGameToDB = async function() {
+            if (!currentUser) { showToast("You must be logged in to save.", true); return; }
+            
+            showConfirmModal("Save Game", "Are you sure you want to save your current progress?", async () => {
+                try {
+                    const gameRef = doc(db, "games", currentUser.uid);
+                    await setDoc(gameRef, myGame.toJSON());
+                    showToast("Game saved successfully!");
+                } catch (e) {
+                    console.error("Error saving: ", e);
+                    showToast("Failed to save game.", true);
+                }
+            });
+        };
+
+        // --- DATABASE LOAD ---
+        window.loadGameFromDB = async function() {
+            if (!currentUser) { showToast("You must be logged in to load.", true); return; }
+            
+            showConfirmModal("Load Game", "Are you sure you want to load your last saved game? Unsaved progress will be lost.", async () => {
+                try {
+                    const gameRef = doc(db, "games", currentUser.uid);
+                    const docSnap = await getDoc(gameRef);
+                    
+                    if (docSnap.exists()) {
+                        myGame = Game.fromJSON(docSnap.data());
+                        selectedAttacker = null;
+                        selectedDefender = null;
+                        renderBoard();
+                        updateLog();
+                        updateTurnStatus();
+                        showToast("Game loaded successfully!");
+                    } else {
+                        showToast("No saved game found.", true);
+                    }
+                } catch (e) {
+                    console.error("Error loading: ", e);
+                    showToast("Failed to load game.", true);
+                }
+            });
+        };
+
+                        // --- HISTORY & ANALYTICS LOGIC ---
+        window.openHistoryModal = function() {
+            // 1. Calculate Advanced Stats
+            const myCountries = myGame.getCountriesOwnedBy(0);
+            
+            // Count total troops across your territories
+            let totalTroops = 0;
+            myCountries.forEach(c => totalTroops += c.soldiers);
+
+            // Scan the battle log to calculate battles fought
+            let battlesFought = 0;
+            myGame.battleLog.forEach(log => {
+                if (log.message.includes("rolls") && log.message.includes("vs")) {
+                    battlesFought++;
+                }
+            });
+
+            // Update the DOM (HTML elements)
+            document.getElementById('stat-rounds').innerText = myGame.round;
+            document.getElementById('stat-countries').innerText = `${myCountries.length} / 10`;
+            document.getElementById('stat-troops').innerText = totalTroops;
+            document.getElementById('stat-battles').innerText = battlesFought;
+            
+            // Use the totalLosses tracker we added to game.js (default to 0 if undefined)
+            document.getElementById('stat-losses').innerText = myGame.totalLosses || 0;
+
+            // 2. Build the History List
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = ''; // Clear previous list
+
+            if (myGame.battleLog.length === 0) {
+                historyList.innerHTML = '<div style="color: #888; text-align: center; padding: 20px;">No battles fought yet.</div>';
+            } else {
+                // Loop through the battle log and create entries
+                myGame.battleLog.forEach(log => {
+                    const entry = document.createElement('div');
+                    entry.style.borderBottom = "1px solid #e9ecef";
+                    entry.style.padding = "8px 8px";
+                    entry.style.lineHeight = "1.4";
+                    
+                    // If it's an AI entry, style it differently
+                    if (log.message.includes('ai-entry')) {
+                        entry.innerHTML = `<span style="color: #27ae60; font-weight: bold;">[R${log.round}]</span> ${log.message}`;
+                    } else {
+                        entry.innerHTML = `<span style="color: #3182ce; font-weight: bold;">[R${log.round}]</span> ${log.message}`;
+                    }
+                    historyList.appendChild(entry);
+                });
+                
+                // Auto-scroll to the bottom of the history list
+                historyList.scrollTop = historyList.scrollHeight;
+            }
+
+            // 3. Show Modal
+            document.getElementById('history-modal').style.display = 'flex';
+        };
+
+                // Forcefully attach the close event to the button
+        document.getElementById('modal-btn-history-close').addEventListener('click', function() {
+            document.getElementById('history-modal').style.display = 'none';
+        });
+
+        // (Optional) Also let the user click outside the modal to close it
+        document.getElementById('history-modal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                this.style.display = 'none';
+            }
+        });
+
+                // --- DIPLOMACY LOGIC ---
+        window.proposeTruce = function() {
+            if (myGame.getCurrentPlayer().id !== 0) {
+                showToast("You can only propose a truce on your turn!", true);
+                return;
+            }
+
+            // Find active NPCs
+            const activeNPCs = myGame.players.filter(p => p.isNPC && !p.eliminated && !myGame.truces[p.id]);
+            
+            if (activeNPCs.length === 0) {
+                showToast("There are no NPCs available to make a truce with.", true);
+                return;
+            }
+
+            // For simplicity, we will just target the strongest NPC
+            // (In a real game, you'd have a dropdown to choose)
+            const targetNPC = activeNPCs[0]; 
+            const myCountries = myGame.getCountriesOwnedBy(0);
+            const myTotalTroops = myCountries.reduce((sum, c) => sum + c.soldiers, 0);
+            const theirCountries = myGame.getCountriesOwnedBy(targetNPC.id);
+            const theirTotalTroops = theirCountries.reduce((sum, c) => sum + c.soldiers, 0);
+
+            // AI Decision Logic: They accept if you are stronger or if it's a 50/50 chance
+            let accepted = false;
+            if (myTotalTroops >= theirTotalTroops) {
+                accepted = Math.random() < 0.8; // 80% chance if you are stronger
+            } else {
+                accepted = Math.random() < 0.3; // 30% chance if they are stronger
+            }
+
+            if (accepted) {
+                myGame.truces[targetNPC.id] = 3; // Truce lasts for 3 rounds
+                showToast(`NPC-${targetNPC.id} accepted your truce!`);
+                myGame.log(`You proposed a truce to NPC-${targetNPC.id}, and they accepted.`);
+            } else {
+                showToast(`NPC-${targetNPC.id} rejected your truce.`, true);
+                myGame.log(`You proposed a truce to NPC-${targetNPC.id}, but they rejected it.`);
+            }
+
+            renderBoard();
+            updateLog();
+        };
+
+                // --- RESTART GAME LOGIC ---
+        window.restartGame = function() {
+            // Reset the game object to a fresh state
+            myGame = new Game();
+            myGame.setupGame("South Africa");
+            
+            // Clear selections
+            selectedAttacker = null;
+            selectedDefender = null;
+            
+            // Re-render the UI
+            renderBoard();
+            updateLog();
+            updateTurnStatus();
+            
+            // Show a toast notification
+            showToast("New game started!");
+        };
+    </script>
+</body>
+</html>
