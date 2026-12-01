@@ -1,47 +1,51 @@
-# INF4001N Entrance Exam - Geopolitics Game
+Geopolitics Strategy Game
+A single-player, browser-based grand strategy game inspired by Risk. The player controls a nation and competes against 9 non-player characters (NPCs) to conquer all 10 countries on the board. The game features AI-driven battle commentary, user authentication, cloud database saving and loading, and a diplomacy system.
 
-## Overview
-This is a single-player, web-based grand strategy game inspired by Risk. The player takes control of a nation and battles against 9 Non-Player Characters (NPCs) to conquer all 10 countries on the board. The game features dynamic AI-driven battle commentary, player authentication, cloud database saving/loading, and a diplomacy system.
+Live demo: [insert your Firebase Hosting URL]
+Code: [insert your GitHub repo URL]
 
-## Tech Stack
-*   **Frontend:** HTML5, CSS3, Vanilla JavaScript
-*   **Backend / Database:** Firebase (Firestore - NoSQL)
-*   **Authentication:** Firebase Auth (Email/Password)
-*   **AI Integration:** Google Gemini API (for dynamic battle commentary)
-*   **Hosting:** Firebase Hosting
+Tech Stack
+Frontend: HTML5, CSS3, Vanilla JavaScript
 
-## Features Implemented
-*   **Core Game Loop:** Turn-based mechanics, dice rolling, combat resolution, troop reinforcement, and win conditions.
-*   **AI Integration:** LLM generates dynamic, cinematic war commentary for every battle.
-*   **Authentication:** Secure user login and signup via Firebase Auth.
-*   **Cloud Database:** Game state and analytics are saved to and loaded from Firebase Firestore. Tied to the user's unique ID.
-*   **Diplomacy:** Players can propose a truce to NPCs, preventing attacks for 3 rounds.
-*   **Analytics & History:** A "War Room" dashboard showing current stats (Territories, Troops, Battles Fought) and a scrollable history of the game.
-*   **Responsive UI:** A clean, modern interface that adapts to different screen sizes with custom modals and toast notifications.
+Backend / Database: Firebase Firestore (NoSQL)
 
-## How to Run the Application Locally
-*(Note: You do not need to run this locally if you are using the deployed URL)*
+Authentication: Firebase Auth (email/password)
 
-1. Ensure you have **Node.js** installed on your computer.
-2. Open the project folder in **Visual Studio Code**.
-3. Open the terminal and run: `npm install -g live-server` (if you don't have it).
-4. Run the command: `live-server` in the terminal.
-5. The game will open in your default browser at `http://127.0.0.1:8080`.
+AI Integration: Google Gemini API (dynamic battle commentary)
 
-## Database Access
-To view the NoSQL database structure (Firestore), please use the following Firebase project:
-*   **Project ID:** `geopolitics-game-3d3d1`
-*   **Access Granted:** The markers (ammarcanani@gmail.com, mc.tanner@uct.ac.za, ridewaan.hanslo@uct.ac.za) have been added as Editors in the Firebase Console.
+Hosting: Firebase Hosting
 
-## How to Play
-1. Sign up for a new account or log in.
-2. The game will randomly assign you a starting country and take turns first.
-3. On your turn, you can:
-   *   Click one of your countries (green) and then an enemy country (red) to attack.
-   *   Click "Propose Truce" to attempt diplomacy.
-   *   Click "Skip Turn" to pass.
-4. In the second round onwards, you receive 2 troops per owned country. 
-5. Conquer all 10 countries to win!
+Features
+Core game loop: Turn-based mechanics, dice rolling, combat resolution, troop reinforcement, and win conditions.
 
-## AI Commentary Note
-The AI commentary uses the Google Gemini API. If the Google servers are experiencing high traffic (503 Error), the game will gracefully fall back to a random dramatic war phrase so gameplay is never interrupted.
+AI integration: An LLM generates dynamic, cinematic war commentary for every battle.
+
+Authentication: Secure user signup and login via Firebase Auth.
+
+Cloud database: Game state and analytics are saved to and loaded from Firebase Firestore, tied to the user's unique ID.
+
+Diplomacy: Players can propose a truce to NPCs, preventing attacks for three rounds.
+
+Analytics and history: A "War Room" dashboard showing current stats (territories, troops, battles fought) and a scrollable history of the game.
+
+Responsive UI: A clean, modern interface that adapts to different screen sizes, with custom modals and toast notifications.
+
+How to Play
+Sign up for a new account or log in.
+
+The game randomly assigns you a starting country and takes turns first.
+
+On your turn, you can:
+
+Click one of your countries (green), then an enemy country (red), to attack.
+
+Click "Propose Truce" to attempt diplomacy.
+
+Click "Skip Turn" to pass.
+
+From the second round onward, you receive 2 troops per owned country.
+
+Conquer all 10 countries to win.
+
+AI Commentary Note
+The AI commentary uses the Google Gemini API. If Google's servers are experiencing high traffic (503 error), the game gracefully falls back to a random dramatic war phrase so gameplay is never interrupted.
