@@ -1,5 +1,8 @@
 Geopolitics Strategy Game
 
+Live demo: https://geopolitics-game-3d3d1.web.app
+Code: github.com/LuphiweS/Geopolitics-Game 
+
 A single-player, browser-based grand strategy game inspired by Risk. The player controls a nation and competes against 9 non-player characters (NPCs) to conquer all 10 countries on the board. The game features AI-driven battle commentary, user authentication, cloud database saving and loading, and a diplomacy system.
 
 Tech Stack
